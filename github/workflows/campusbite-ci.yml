@@ -1,0 +1,42 @@
+name: CampusBite CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  safety-checks:
+    name: Run All Safety Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pytest
+        run: pip install pytest
+
+      - name: Run AST Safety Gate
+        run: python scripts/ast_safety_gate.py
+
+      - name: Run Cart Boundary Tests
+        run: python -m pytest tests/test_cart_boundaries.py
+
+      - name: Run Allergen Rules Check
+        run: python scripts/verify_allergen_rules.py
+
+  production-release:
+    name: Approve and Release
+    needs: safety-checks
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Production Release
+        run: echo "Production release approved!"
